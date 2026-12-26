@@ -1,0 +1,7 @@
+# Berkas lokal dan berkas yang memuat nilai rahasia
+.DS_Store
+*.log
+__pycache__/
+secrets.h
+*.local.*
+.env

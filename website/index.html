@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Kamar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f6fb;
+      color: #263238;
+      padding: 28px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: #1f2937;
+      font-size: 29px;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    #connection {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      color: #263746;
+      font-size: 20px;
+      margin: 30px 0 15px;
+    }
+
+    .sensor-grid,
+    .status-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .sensor-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .status-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 16px;
+    }
+
+    .card {
+      min-width: 0;
+      background: #ffffff;
+      padding: 22px;
+      border: 1px solid #e9eef5;
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgba(31, 55, 82, 0.055);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(31, 55, 82, 0.09);
+    }
+
+    .sensor-card {
+      min-height: 174px;
+    }
+
+    .sensor-card-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 22px;
+    }
+
+    .sensor-icon {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+    }
+
+    .sensor-icon svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .icon-temperature {
+      color: #e87524;
+      background: #fff0e5;
+    }
+
+    .icon-humidity {
+      color: #2786d7;
+      background: #e8f3ff;
+    }
+
+    .icon-light {
+      color: #d69a08;
+      background: #fff7dc;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .value {
+      color: #1f2937;
+      font-size: clamp(25px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .comfort-card {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      border-left: 5px solid #64748b;
+    }
+
+    .comfort-card h2 {
+      color: #64748b;
+      font-size: 15px;
+      margin-bottom: 9px;
+    }
+
+    .comfort-value {
+      color: #1f2937;
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.7px;
+    }
+
+    .comfort-category {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #eef2f7;
+      color: #475569;
+    }
+
+    .comfort-category.uncomfortable {
+      color: #b42318;
+      background: #feeceb;
+    }
+
+    .comfort-category.moderate {
+      color: #9a6700;
+      background: #fff4d6;
+    }
+
+    .comfort-category.comfortable {
+      color: #137547;
+      background: #e6f6ed;
+    }
+
+    .history-category {
+      font-weight: 700;
+    }
+
+    .history-category.uncomfortable { color: #b42318; }
+    .history-category.moderate { color: #9a6700; }
+    .history-category.comfortable { color: #137547; }
+
+    .param-status {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2f7;
+      color: #475569;
+    }
+
+    .param-status.ideal { color: #137547; background: #e6f6ed; }
+    .param-status.warning { color: #b42318; background: #feeceb; }
+
+    .recommend-card {
+      margin-top: 16px;
+      border-left: 5px solid #2786d7;
+    }
+
+    .recommend-card h2 {
+      color: #64748b;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .recommend-text {
+      color: #1f2937;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .recommend-factor {
+      margin-top: 12px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status-card {
+      min-height: 112px;
+    }
+
+    .status-card h2 {
+      margin-bottom: 14px;
+    }
+
+    .state {
+      color: #263746;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .on {
+      color: #159957;
+    }
+
+    .off {
+      color: #dc514d;
+    }
+
+    .footer {
+      margin-top: 18px;
+      background: #ffffff;
+      padding: 17px 20px;
+      border: 1px solid #e9eef5;
+      border-radius: 14px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 3px 12px rgba(31, 55, 82, 0.035);
+    }
+
+    .footer strong {
+      color: #334155;
+    }
+
+    .history-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .table-container {
+      background: #ffffff;
+      border: 1px solid #e9eef5;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 16px rgba(31, 55, 82, 0.045);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1080px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #526174;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: #8894a3;
+      padding: 25px;
+    }
+
+    .history-on {
+      color: #159957;
+      font-weight: bold;
+    }
+
+    .history-off {
+      color: #dc514d;
+      font-weight: bold;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 18px;
+      }
+
+      .sensor-grid,
+      .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 14px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .section-title {
+        font-size: 18px;
+      }
+
+      .sensor-grid,
+      .status-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .sensor-card {
+        min-height: 145px;
+      }
+
+      .card {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>
+      <h1>Monitoring Kamar</h1>
+      <p id="connection">Menghubungkan ke Firebase...</p>
+    </header>
+
+    <!-- MONITORING TERKINI -->
+
+    <h2 class="section-title">Kondisi Ruangan Saat Ini</h2>
+
+    <section class="sensor-grid">
+
+      <article class="card sensor-card">
+        <div class="sensor-card-top">
+          <div class="sensor-icon icon-temperature" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z"/>
+              <path d="M11 11v6"/>
+            </svg>
+          </div>
+          <h2>Suhu Ruangan</h2>
+        </div>
+        <div class="value"><span id="suhu">--</span> °C</div>
+        <div class="param-status" id="statusSuhu">Menunggu data</div>
+      </article>
+
+      <article class="card sensor-card">
+        <div class="sensor-card-top">
+          <div class="sensor-icon icon-humidity" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.2S5.5 10.1 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/>
+              <path d="M9 15.5a3 3 0 0 0 3 3"/>
+            </svg>
+          </div>
+          <h2>Kelembaban</h2>
+        </div>
+        <div class="value"><span id="kelembaban">--</span> %</div>
+        <div class="param-status" id="statusKelembaban">Menunggu data</div>
+      </article>
+
+      <article class="card sensor-card">
+        <div class="sensor-card-top">
+          <div class="sensor-icon icon-light" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+            </svg>
+          </div>
+          <h2>Intensitas Cahaya</h2>
+        </div>
+        <div class="value"><span id="cahaya">--</span> lux</div>
+        <div class="param-status" id="statusCahaya">Menunggu data</div>
+      </article>
+
+    </section>
+
+    <!-- INDEKS KENYAMANAN -->
+    <article class="card comfort-card">
+      <div>
+        <h2>Indikator Kualitas Tidur (IKT)</h2>
+        <div class="comfort-value"><span id="indeksKenyamanan">--</span><span style="font-size:17px;color:#64748b;font-weight:600;"> / 100</span></div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Kategori Kenyamanan</div>
+        <span id="kategoriKenyamanan" class="comfort-category">Menunggu data</span>
+      </div>
+    </article>
+
+    <!-- REKOMENDASI DAN FAKTOR PEMBATAS IKT -->
+    <article class="card recommend-card">
+      <h2>Rekomendasi Sistem</h2>
+      <p class="recommend-text" id="rekomendasi">Menunggu data sensor...</p>
+      <p class="recommend-factor">
+        <strong>Faktor pembatas IKT:</strong>
+        <span id="faktorPembatas">--</span>
+      </p>
+    </article>
+
+    <section class="status-grid">
+
+      <article class="card status-card">
+        <h2>Status Kipas</h2>
+        <div class="state" id="kipas">--</div>
+      </article>
+
+      <article class="card status-card">
+        <h2>Status Lampu</h2>
+        <div class="state" id="lampu">--</div>
+      </article>
+
+      <article class="card status-card">
+        <h2>Mode Sistem</h2>
+        <div class="state" id="mode">--</div>
+      </article>
+
+    </section>
+
+    <footer class="footer">
+      <p><strong>Terakhir diperbarui:</strong></p>
+      <p id="waktu">Menunggu data sensor...</p>
+    </footer>
+
+
+    <!-- RIWAYAT PEMBACAAN SENSOR -->
+
+    <h2 class="section-title">Riwayat Pembacaan Sensor</h2>
+
+    <div class="history-info">
+      <p id="history-status">Menunggu riwayat data...</p>
+      <p id="history-count">Jumlah data: 0</p>
+    </div>
+
+    <div class="table-container">
+
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Waktu</th>
+            <th>Suhu (°C)</th>
+            <th>Kelembaban (%)</th>
+            <th>Cahaya (Lux)</th>
+            <th>IKT</th>
+            <th>Kategori</th>
+            <th>Kipas</th>
+            <th>Lampu</th>
+            <th>Mode</th>
+          </tr>
+        </thead>
+
+        <tbody id="history-table">
+
+          <tr>
+            <td colspan="10" class="history-empty">
+              Menunggu data riwayat dari ESP32...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </main>
+
+
+  <script type="module">
+
+    // =====================================
+    // IMPORT FIREBASE
+    // =====================================
+
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+      getAuth,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+
+    // =====================================
+    // KONFIGURASI FIREBASE
+    // =====================================
+
+    const firebaseConfig = {
+
+      apiKey: "<API_KEY_FIREBASE>",
+
+      authDomain: "<PROJECT_ID>.firebaseapp.com",
+
+      databaseURL:
+        "https://<PROJECT_ID>-default-rtdb.<REGION>.firebasedatabase.app",
+
+      projectId: "<PROJECT_ID>",
+
+      storageBucket: "<PROJECT_ID>.firebasestorage.app",
+
+      messagingSenderId: "<MESSAGING_SENDER_ID>",
+
+      appId: "<APP_ID>",
+
+      measurementId: "<MEASUREMENT_ID>"
+
+    };
+
+
+    // =====================================
+    // INISIALISASI FIREBASE
+    // =====================================
+
+    const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+
+    const db = getDatabase(app, firebaseConfig.databaseURL);
+
+    const connection = document.getElementById("connection");
+
+
+    // =====================================
+    // FORMAT NILAI SENSOR
+    // =====================================
+
+    function formatValue(value) {
+
+      if (value === null || value === undefined) {
+        return "--";
+      }
+
+      if (typeof value === "number") {
+        return Number(value.toFixed(2)).toString();
+      }
+
+      return value;
+    }
+
+
+    // =====================================
+    // FORMAT WAKTU
+    // =====================================
+
+    function formatTime(value) {
+
+      if (value === null || value === undefined) {
+        return "Belum tersedia";
+      }
+
+      const waktu = new Date(Number(value));
+
+      if (isNaN(waktu.getTime())) {
+        return "Format waktu tidak dikenali";
+      }
+
+      return waktu.toLocaleString("id-ID");
+
+    }
+
+
+    // =====================================
+    // STATUS KIPAS DAN LAMPU
+    // =====================================
+
+    function setStatus(id, value) {
+
+      const el = document.getElementById(id);
+
+      const status = String(value).toUpperCase();
+
+      if (
+        status === "ON" ||
+        status === "TRUE" ||
+        status === "1"
+      ) {
+
+        el.textContent = "ON";
+        el.className = "state on";
+
+      } else if (
+        status === "OFF" ||
+        status === "FALSE" ||
+        status === "0"
+      ) {
+
+        el.textContent = "OFF";
+        el.className = "state off";
+
+      } else {
+
+        el.textContent = value ?? "--";
+        el.className = "state";
+
+      }
+
+    }
+
+
+    // =====================================
+    // KATEGORI KENYAMANAN
+    // =====================================
+
+    function kategoriClass(value) {
+      const kategori = String(value ?? "").toLowerCase();
+      if (kategori.includes("tidak nyaman")) return "uncomfortable";
+      if (kategori.includes("cukup nyaman")) return "moderate";
+      if (kategori === "nyaman" || kategori.includes("nyaman")) return "comfortable";
+      return "";
+    }
+
+    function setKategoriKenyamanan(value) {
+      const el = document.getElementById("kategoriKenyamanan");
+      const kategori = value ?? "Belum tersedia";
+      el.textContent = kategori;
+      el.className = "comfort-category " + kategoriClass(kategori);
+    }
+
+    // =====================================
+    // REKOMENDASI DAN FAKTOR PEMBATAS IKT
+    // =====================================
+
+    // Rentang ideal sesuai batasan masalah penelitian
+    const IDEAL = {
+      suhu: { min: 18, max: 22 },
+      kelembaban: { min: 40, max: 60 },
+      cahaya: { max: 10 }
+    };
+
+    function bahuKiri(x, a, b) {
+      if (x <= a) return 1;
+      if (x >= b) return 0;
+      return (b - x) / (b - a);
+    }
+
+    function segitiga(x, a, b, c) {
+      if (x <= a || x >= c) return 0;
+      if (x <= b) return (x - a) / (b - a);
+      return (c - x) / (c - b);
+    }
+
+    // Kecocokan (0-1) dengan himpunan ideal pada Tabel 4.1:
+    // suhu Nyaman, kelembaban Ideal, dan cahaya Redup
+    function hitungKecocokan(suhu, lembab, cahaya) {
+      return {
+        suhu: segitiga(suhu, 17, 20, 24),
+        kelembaban: segitiga(lembab, 40, 50, 65),
+        cahaya: bahuKiri(cahaya, 0, 15)
+      };
+    }
+
+    function dataKosong(nilai) {
+      return nilai === null || nilai === undefined || isNaN(Number(nilai));
+    }
+
+    // Menentukan masalah pada setiap parameter terhadap rentang ideal
+    function cariMasalah(suhu, lembab, cahaya) {
+      const masalah = [];
+      if (suhu > IDEAL.suhu.max) {
+        masalah.push({ kunci: "suhuTinggi", param: "suhu",
+          teks: "suhu tinggi (" + formatValue(suhu) + "°C)" });
+      } else if (suhu < IDEAL.suhu.min) {
+        masalah.push({ kunci: "suhuRendah", param: "suhu",
+          teks: "suhu rendah (" + formatValue(suhu) + "°C)" });
+      }
+      if (lembab > IDEAL.kelembaban.max) {
+        masalah.push({ kunci: "lembabTinggi", param: "kelembaban",
+          teks: "kelembaban terlalu tinggi ("
+            + formatValue(lembab) + "%)" });
+      } else if (lembab < IDEAL.kelembaban.min) {
+        masalah.push({ kunci: "lembabRendah", param: "kelembaban",
+          teks: "kelembaban terlalu rendah ("
+            + formatValue(lembab) + "%)" });
+      }
+      if (cahaya >= IDEAL.cahaya.max) {
+        masalah.push({ kunci: "terang", param: "cahaya",
+          teks: "cahaya terlalu terang ("
+            + formatValue(cahaya) + " lux)" });
+      }
+      return masalah;
+    }
+
+    function gabungTeks(daftar) {
+      if (daftar.length <= 1) return daftar.join("");
+      const akhir = daftar[daftar.length - 1];
+      return daftar.slice(0, -1).join(", ") + " dan " + akhir;
+    }
+
+    function statusAktif(nilai) {
+      return ["ON", "TRUE", "1"].includes(String(nilai).toUpperCase());
+    }
+
+    // Saran tindakan berdasarkan masalah utama, mode, dan status aktuator
+    function saranTindakan(kunci, data) {
+      const mode = String(data.mode ?? "").toUpperCase();
+      const kipasOn = statusAktif(data.kipas);
+      const lampuOn = statusAktif(data.lampu);
+
+      if (kunci === "suhuTinggi") {
+        if (mode === "OFF") {
+          return "Mode sistem OFF, sehingga kipas tidak menyala otomatis.";
+        }
+        if (kipasOn && mode === "MANUAL") {
+          return "Kipas menyala secara manual untuk menurunkan suhu.";
+        }
+        if (kipasOn) {
+          return "Kipas menyala otomatis untuk menurunkan suhu.";
+        }
+        if (mode === "MANUAL") {
+          return "Kipas masih mati karena mode MANUAL, "
+            + "nyalakan melalui Telegram.";
+        }
+        return "Kipas dikendalikan otomatis oleh sistem (batas suhu 22°C).";
+      }
+      if (kunci === "suhuRendah") {
+        return "Sistem tidak memiliki pemanas, "
+          + "suhu perlu dinaikkan secara manual.";
+      }
+      if (kunci === "lembabTinggi" || kunci === "lembabRendah") {
+        return "Kelembaban belum dikendalikan sistem, "
+          + "perlu disesuaikan secara manual.";
+      }
+      if (kunci === "terang") {
+        return lampuOn
+          ? "Lampu menyala, matikan melalui Telegram untuk "
+            + "menurunkan cahaya."
+          : "Kurangi sumber cahaya di ruangan.";
+      }
+      return "";
+    }
+
+    // Membuat rekomendasi dan faktor pembatas IKT
+    function buatRekomendasi(data) {
+      if (dataKosong(data.suhu) || dataKosong(data.kelembaban) ||
+          dataKosong(data.cahaya)) {
+        return {
+          teks: "Data sensor belum lengkap, "
+            + "rekomendasi belum dapat dibuat.",
+          faktor: "--"
+        };
+      }
+
+      const suhu = Number(data.suhu);
+      const lembab = Number(data.kelembaban);
+      const cahaya = Number(data.cahaya);
+      const masalah = cariMasalah(suhu, lembab, cahaya);
+      const daftar = masalah.map((m) => m.teks);
+      const kelas = kategoriClass(data.kategoriKenyamanan ?? data.kategori);
+
+      // Kalimat pertama: kondisi ruangan sesuai kategori IKT
+      let kalimat = "";
+      if (kelas === "comfortable") {
+        kalimat = masalah.length === 0
+          ? "Kondisi ruangan sudah nyaman untuk tidur."
+          : "Kondisi ruangan nyaman untuk tidur, tetapi "
+            + gabungTeks(daftar) + ".";
+      } else if (kelas === "moderate") {
+        kalimat = masalah.length === 0
+          ? "Kondisi ruangan cukup nyaman untuk tidur, namun belum semua "
+            + "parameter berada pada nilai paling ideal."
+          : "Kondisi ruangan cukup nyaman untuk tidur, tetapi "
+            + gabungTeks(daftar) + ".";
+      } else if (kelas === "uncomfortable") {
+        kalimat = masalah.length === 0
+          ? "Kondisi ruangan belum nyaman untuk tidur."
+          : "Kondisi ruangan belum nyaman untuk tidur karena "
+            + gabungTeks(daftar) + ".";
+      } else {
+        kalimat = "Kategori kenyamanan belum tersedia.";
+      }
+
+      // Faktor pembatas: parameter yang paling jauh dari kondisi ideal
+      const cocok = hitungKecocokan(suhu, lembab, cahaya);
+      const nama = {
+        suhu: "Suhu", kelembaban: "Kelembaban", cahaya: "Cahaya"
+      };
+      let pembatas = "suhu";
+      Object.keys(cocok).forEach((k) => {
+        if (cocok[k] < cocok[pembatas]) pembatas = k;
+      });
+
+      const faktor = cocok[pembatas] >= 0.8
+        ? "Tidak ada (seluruh parameter mendekati kondisi ideal)"
+        : nama[pembatas];
+
+      // Kalimat kedua: saran tindakan untuk masalah utama
+      const utama = masalah.find((m) => m.param === pembatas) ?? masalah[0];
+      const saran = utama ? saranTindakan(utama.kunci, data) : "";
+
+      return {
+        teks: (kalimat + " " + saran).trim(),
+        faktor: faktor
+      };
+    }
+
+    // Label status tiap parameter pada kartu sensor
+    function statusParameter(nama, nilai) {
+      if (dataKosong(nilai)) return { teks: "Data belum valid", kelas: "" };
+      const v = Number(nilai);
+      if (nama === "suhu") {
+        if (v > IDEAL.suhu.max) {
+          return { teks: "Panas", kelas: "warning" };
+        }
+        if (v < IDEAL.suhu.min) {
+          return { teks: "Dingin", kelas: "warning" };
+        }
+      }
+      if (nama === "kelembaban") {
+        if (v > IDEAL.kelembaban.max) {
+          return { teks: "Lembab", kelas: "warning" };
+        }
+        if (v < IDEAL.kelembaban.min) {
+          return { teks: "Kering", kelas: "warning" };
+        }
+      }
+      if (nama === "cahaya" && v >= IDEAL.cahaya.max) {
+        return { teks: "Terang", kelas: "warning" };
+      }
+      return { teks: "Ideal", kelas: "ideal" };
+    }
+
+    function setStatusParameter(id, hasil) {
+      const el = document.getElementById(id);
+      el.textContent = hasil.teks;
+      el.className = "param-status " + hasil.kelas;
+    }
+
+    function tampilkanRekomendasi(data) {
+      const hasil = buatRekomendasi(data);
+      document.getElementById("rekomendasi").textContent = hasil.teks;
+      document.getElementById("faktorPembatas").textContent = hasil.faktor;
+      setStatusParameter("statusSuhu",
+        statusParameter("suhu", data.suhu));
+      setStatusParameter("statusKelembaban",
+        statusParameter("kelembaban", data.kelembaban));
+      setStatusParameter("statusCahaya",
+        statusParameter("cahaya", data.cahaya));
+    }
+
+    // =====================================
+    // MONITORING DATA TERKINI
+    // =====================================
+
+    function mulaiMonitoring() {
+
+      const monitoringRef = ref(db, "monitoring");
+
+      onValue(
+
+        monitoringRef,
+
+        (snapshot) => {
+
+          const data = snapshot.val();
+
+          if (!data) {
+
+            connection.textContent =
+              "Terhubung ke Firebase, menunggu data ESP32...";
+
+            return;
+
+          }
+
+          document.getElementById("suhu").textContent =
+            formatValue(data.suhu);
+
+          document.getElementById("kelembaban").textContent =
+            formatValue(data.kelembaban);
+
+          document.getElementById("cahaya").textContent =
+            formatValue(data.cahaya);
+
+          // Hasil Fuzzy Sugeno dari ESP32
+          const indeks = data.indeksKenyamanan ?? data.ikt;
+          document.getElementById("indeksKenyamanan").textContent =
+            indeks === null || indeks === undefined ? "--" : formatValue(Number(indeks));
+          setKategoriKenyamanan(data.kategoriKenyamanan ?? data.kategori);
+
+          setStatus("kipas", data.kipas);
+
+          setStatus("lampu", data.lampu);
+
+          document.getElementById("mode").textContent =
+            data.mode ?? "--";
+
+          // Rekomendasi dan faktor pembatas IKT
+          tampilkanRekomendasi(data);
+
+          document.getElementById("waktu").textContent =
+            formatTime(data.updatedAt);
+
+          connection.textContent =
+            "Terhubung • Monitoring berjalan secara real-time";
+
+        },
+
+        (error) => {
+
+          connection.textContent =
+            "Gagal membaca monitoring: " + error.message;
+
+          console.error("Monitoring Error:", error);
+
+        }
+
+      );
+
+    }
+
+
+    // =====================================
+    // MEMBACA RIWAYAT DARI FIREBASE
+    // =====================================
+
+    function mulaiRiwayat() {
+
+      const riwayatRef = ref(db, "riwayat");
+
+      onValue(
+
+        riwayatRef,
+
+        (snapshot) => {
+
+          const data = snapshot.val();
+
+          const tbody =
+            document.getElementById("history-table");
+
+          const historyStatus =
+            document.getElementById("history-status");
+
+          const historyCount =
+            document.getElementById("history-count");
+
+          tbody.innerHTML = "";
+
+          if (!data) {
+
+            historyStatus.textContent =
+              "Belum ada riwayat pembacaan sensor.";
+
+            historyCount.textContent =
+              "Jumlah data: 0";
+
+            const row = document.createElement("tr");
+
+            const cell = document.createElement("td");
+
+            cell.colSpan = 10;
+
+            cell.className = "history-empty";
+
+            cell.textContent =
+              "Menunggu data riwayat dari ESP32...";
+
+            row.appendChild(cell);
+
+            tbody.appendChild(row);
+
+            return;
+
+          }
+
+
+          // Mengubah data Firebase menjadi array
+
+          const records = Object.entries(data).map(
+            ([key, value]) => ({
+              key,
+              ...value
+            })
+          );
+
+
+          // Mengurutkan data terbaru terlebih dahulu
+
+          function getTimestamp(record) {
+
+            return Number(
+              record.waktu ??
+              record.updatedAt ??
+              record.timestamp ??
+              0
+            );
+
+          }
+
+          records.sort(
+            (a, b) => getTimestamp(b) - getTimestamp(a)
+          );
+
+
+          // Menampilkan seluruh riwayat
+
+          records.forEach((record, index) => {
+
+            const row = document.createElement("tr");
+
+            const waktu =
+              record.waktu ??
+              record.updatedAt ??
+              record.timestamp;
+
+            const values = [
+
+              index + 1,
+
+              formatTime(waktu),
+
+              formatValue(record.suhu),
+
+              formatValue(record.kelembaban),
+
+              formatValue(record.cahaya),
+
+              formatValue(record.indeksKenyamanan ?? record.ikt),
+
+              record.kategoriKenyamanan ?? record.kategori ?? "--",
+
+              record.kipas ?? "--",
+
+              record.lampu ?? "--",
+
+              record.mode ?? "--"
+
+            ];
+
+
+            values.forEach((value, columnIndex) => {
+
+              const cell = document.createElement("td");
+
+              cell.textContent = value;
+
+              // Warna status kipas dan lampu
+
+              // Kolom kategori kenyamanan
+              if (columnIndex === 6) {
+                cell.className = "history-category " + kategoriClass(value);
+              }
+
+              // Kolom status kipas dan lampu
+              if (columnIndex === 7 || columnIndex === 8) {
+                const status = String(value).toUpperCase();
+                if (status === "ON") cell.className = "history-on";
+                if (status === "OFF") cell.className = "history-off";
+              }
+
+              row.appendChild(cell);
+
+            });
+
+            tbody.appendChild(row);
+
+          });
+
+
+          historyStatus.textContent =
+            "Riwayat pembacaan sensor berhasil dimuat.";
+
+          historyCount.textContent =
+            "Jumlah data: " + records.length;
+
+        },
+
+        (error) => {
+
+          historyStatus.textContent =
+            "Gagal membaca riwayat: " + error.message;
+
+          console.error("Riwayat Firebase Error:", error);
+
+        }
+
+      );
+
+    }
+
+
+    // =====================================
+    // LOGIN ANONYMOUS FIREBASE
+    // =====================================
+
+    signInAnonymously(auth)
+
+      .then(() => {
+
+        connection.textContent =
+          "Login Firebase berhasil. Mengambil data sensor...";
+
+        console.log("Firebase Authentication berhasil.");
+
+        // Membaca kondisi sensor terkini
+        mulaiMonitoring();
+
+        // Membaca seluruh riwayat sensor
+        mulaiRiwayat();
+
+      })
+
+      .catch((error) => {
+
+        connection.textContent =
+          "Gagal login Firebase: " +
+          error.code + " - " + error.message;
+
+        console.error(
+          "Firebase Authentication Error:",
+          error
+        );
+
+      });
+
+  </script>
+
+</body>
+</html>
